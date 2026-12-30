@@ -49,9 +49,12 @@ def tex(s):
 
 def item(p):
     parts = [tex(p["authors"]) + "," if p.get("authors") else "", f"``{tex(p['title'])},''"]
-    if p.get("venue"):
-        parts.append(tex(p["venue"]) + ",")
-    parts.append("(Under review)." if p["year"] == "TBD" else f"{p['year']}.")
+    if p.get("status"):  # e.g. "under submission", with the journal in "venue"
+        parts.append(rf"\textbf{{{tex(p['status'])}}} to {tex(p['venue'])}.")
+    else:
+        if p.get("venue"):
+            parts.append(tex(p["venue"]) + ",")
+        parts.append("(Under review)." if p["year"] == "TBD" else f"{p['year']}.")
     if p.get("award"):
         parts.append(rf"\textbf{{({tex(p['award'])})}}")
     if p.get("resume_note"):
@@ -154,6 +157,7 @@ def render(pubs):
 def demo():
     out = item({"authors": "A*, <b>N K</b>*", "title": "Q&A 100%", "venue": "SEET", "year": "2025", "award": "Best Paper Award", "link": "https://x.org/a%20b"})
     assert r"\textbf{N K}" in out and r"Q\&A 100\%" in out and r"\textbf{(Best Paper Award)}" in out and r"a\%20b" in out, out
+    assert item({"title": "T", "venue": "J", "year": "TBD", "status": "under submission"}).endswith(r"\textbf{under submission} to J.")
     assert first_author({"authors": "<b>N K</b>, B"}) and first_author({"authors": "A*, <b>N K</b>*"})
     assert not first_author({"authors": "A, <b>N K</b>"})
     old = {"authors": "A, <b>N</b>", "year": "2000", "title": "old", "resume_pin": True, "_score": 0.1}
